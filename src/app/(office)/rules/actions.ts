@@ -12,7 +12,7 @@ export async function changeRight(prev: State, form: FormData): Promise<State> {
   return act(prev, form, async (tx, _c, t) => {
     const want = new Set(form.getAll('right').map(String)), role = t('role')
     const now = new Set((await tx`select permission_key from institutify.role_permissions where role_id = ${role}`).map((r) => r.permission_key as string))
-    const shown = (await tx`select key from institutify.permissions where module_key in ('core', 'student_attendance') and key <> 'support.grant'`).map((r) => r.key as string)
+    const shown = (await tx`select key from institutify.permissions where module_key in ('core', 'student_attendance', 'fees') and key <> 'support.grant'`).map((r) => r.key as string)
     const changed = shown.filter((k) => want.has(k) !== now.has(k))
     if (!changed.length) return 'Nothing was changed'
     for (const k of changed) await tx`select institutify.set_role_permission(${role}, ${k}, ${want.has(k)}, ${t('reason')})`

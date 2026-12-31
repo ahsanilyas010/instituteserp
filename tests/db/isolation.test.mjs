@@ -38,10 +38,19 @@ async function fill(s) {
   const challan = await run(admin.user, `${I}issue_monthly_challan($1,'2026-12-01',current_date+5)`, [student])
   await run(admin.user, `${I}record_cash_payment($1,$2,500,$3)`, [s.branch, student, uuid()])
   const expense = await run(admin.user, `${I}record_expense($1,$2,50,'chalk box',$3,$4)`, [chalk, cash, admin.member, uuid()])
+  await admit(db, admin.user, await addSection(db, s.owner, s, s.campus, '9', 'A'), 'No price')
+  await run(admin.user, `${I}run_monthly_challans($1,date_trunc('month',$2::date)::date,$2::date+5)`, [s.branch, T])   // the class without a price is skipped
+  const change = await run(admin.user, `${I}request_adjustment($1,$2,'discount','percent',5,date_trunc('month',$3::date)::date,null,'sibling')`, [student, head, T])
+  const credit = await run(admin.user, `${I}request_credit($1,'credit_note',10,'small waiver')`, [student])
+  const paid = await run(admin.user, `${I}record_bank_payment($1,$2,20,'REF1',$3,$4)`, [bank, student, T, uuid()])
+  const wrong = await run(admin.user, `${I}request_reversal((select id from institutify.payments where mode='cash' limit 1),'wrong child')`)
+  const month = await db.ins('month_closings', { school_id: s.id, branch_id: s.branch, month: '2020-01-01', snapshot: {}, closed_by: admin.member })
+  await db.admin`insert into institutify.ledger_accounts (school_id, branch_id, kind, name, holder_id) values (${s.id}, ${s.branch}, 'due_from_staff', 'due', ${admin.member})`
+  const owed = await db.val(`select id from institutify.ledger_accounts where kind='due_from_staff' and school_id=$1`, [s.id])
   const handover = await db.ins('cash_handovers', { school_id: s.id, branch_id: s.branch, from_account: cash, to_account: bank, amount: 10, given_by: admin.member })
   await run(admin.user, `${I}close_cash_day($1,$2,450)`, [cash, T])
   const assignment = await db.val('select id from institutify.role_assignments where membership_id=$1', [teacher.member])
-  return { school: s, admin, teacher, parent, T, section, other, student, guardian, teaching, session, holiday, batch, grant, support, cash, bank, chalk, cls, challan, expense, handover, assignment }
+  return { school: s, admin, teacher, parent, T, section, other, student, guardian, teaching, session, holiday, batch, grant, support, cash, bank, chalk, cls, challan, expense, handover, assignment, head, change, credit, paid, wrong, month, owed }
 }
 
 before(async () => {
@@ -67,7 +76,7 @@ test('nobody of school B sees a row of school A in any table, and the test reall
     for (const [who, user] of Object.entries(peopleB))
       assert.equal(await db.one(user, `select count(*)::int from institutify.${t} where ${col} = $1`, [A.id]), 0, `${who} of school B sees ${t}`)
   }
-  for (const [who, user] of Object.entries(peopleB)) for (const v of ['student_balances', 'charge_status'])
+  for (const [who, user] of Object.entries(peopleB)) for (const v of ['student_balances', 'charge_status', 'student_dues'])
     assert.equal(await db.one(user, `select count(*)::int from institutify.${v} where school_id = $1`, [A.id]), 0, `${who} sees ${v}`)
 })
 test('people of school A do see their own school, so the zeros above mean something', async () => {
@@ -95,6 +104,14 @@ test('nobody of school B can call any function on school A', async () => {
     unlink_guardian: [x.student, x.guardian, 'no reason'], update_guardian: [x.guardian, x.student, 'x', '03000000078', 'x'],
     update_school: [A.id, 'x', null, null, '#000000'], update_staff: [x.teacher.member, 'x', 'x@x.example', null],
     update_student: [x.student, 'x', 'x', null, null, null],
+    add_fee_head: [A.id, 'x', true], set_price: [A.branch, null, x.cls, null, x.head, 1, '2031-01-01'], add_money_account: [A.branch, 'bank', 'x'], set_account_active: [x.bank, false],
+    open_cash_account: [A.branch, x.admin.member], set_opening_balance: [x.bank, 5], import_opening_dues: [A.branch, [{ n: 1, no: '1', amount: '5' }], 5],
+    set_approval_steps: [A.branch, ['expense'], [], 'no reason'], request_adjustment: [x.student, x.head, 'discount', 'percent', 5, '2031-01-01', null, 'no reason'],
+    decide_adjustment: [x.change, true, 'x'], end_adjustment: [x.change, '2031-01-31', 'no reason'], run_monthly_challans: [A.branch, '2031-01-01', '2031-01-10'],
+    issue_one_off_challan: [x.student, '2031-01-01', [{ head: x.head, amount: 5 }]], post_late_fines: [A.branch], record_bank_payment: [x.bank, x.student, 5, 'REF2', x.T, uuid()],
+    verify_bank_payment: [x.paid, true, 'x'], request_reversal: [x.paid, 'no reason'], decide_reversal: [x.wrong, true, 'x'], request_credit: [x.student, 'credit_note', 5, 'no reason'],
+    decide_credit: [x.credit, true, 'x'], record_staff_repayment: [x.owed, 1], create_handover: [A.branch, x.admin.member, null, 1, null], dispute_handover: [x.handover, 'no reason'],
+    cancel_handover: [x.handover], student_fee: [x.student, ['2026-12-01']], month_report: [A.branch, x.T], month_blocks: [A.branch, x.T], close_month: [A.branch, '2026-11-01'], review_month: [x.month, 'x'],
   }
   const empty = { attendance_day: [A.id, x.T], staff_list: [A.id], my_rights: [A.id] } // these answer with nothing
   const all = (await db.admin`select proname from pg_proc where pronamespace = 'institutify'::regnamespace order by 1`).map((r) => r.proname)
@@ -160,6 +177,6 @@ test('one school can be copied out and restored alone, with the same rows and th
     const money = (d) => d.val('select sum(debit)::text from institutify.journal_lines where school_id = $1', [A.id])
     assert.equal(await money(other), await money(db))
     assert.equal(await other.val('select count(*)::int from institutify.schools'), 1)
-    assert.equal(await other.one(people.admin, 'select count(*)::int from institutify.students'), 1, 'and it works after the restore')
+    assert.equal(await other.one(people.admin, 'select count(*)::int from institutify.students'), 2, 'and it works after the restore')
   } finally { await other.close() }
 })

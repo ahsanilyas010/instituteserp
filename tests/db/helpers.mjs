@@ -89,6 +89,6 @@ export async function addSection(db, by, school, campus, className, name, year =
   return db.one(by, 'select institutify.add_section($1,$2,$3,$4)', [campus, cls, year, name])
 }
 let n = 0
-export const admit = (db, by, section, name, admitted = '2026-04-01', guardians = []) =>
-  db.one(by, 'select institutify.admit_student($1,$2,$3,null,null,null,$4,$5)', [section, `A-${++n}`, name, admitted, guardians])
+export const admit = (db, by, section, name, admitted = '2026-04-01', guardians = [], no = `A-${++n}`) =>
+  db.one(by, 'select institutify.admit_student($1,$2,$3,null,null,null,$4,$5)', [section, no, name, admitted, guardians])
 export const today = (db, school) => db.val('select institutify_core.today($1)::text', [school.id])

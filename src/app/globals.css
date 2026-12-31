@@ -46,6 +46,7 @@
   .no-print { display: none !important; }
   body { background: white; }
   .sheet { border: 0; }
+  .challan { break-inside: avoid; margin-bottom: 0; padding: 0 0 8mm; }
   .register th, .register td { padding: 4px 8px; }
 }
 @media (prefers-reduced-motion: no-preference) { .fade { transition: background-color .12s, color .12s, border-color .12s; } }

@@ -19,3 +19,12 @@ export function onColour(hex: string) {
 }
 export const STATUS = { present: ['P', 'Present'], absent: ['A', 'Absent'], late: ['L', 'Late'], leave: ['V', 'On leave'] } as const
 export type Status = keyof typeof STATUS
+/** Rupees without empty decimals. */
+export const rs = (v: string | number | null | undefined) => { const n = Number(v ?? 0), t = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); return `${n < 0 ? '−' : ''}Rs ${t}` }
+const LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** 2026-12-01 -> December 2026 */
+export const month = (d: string) => `${LONG[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`
+export const monthOf = (d: string) => d.slice(0, 8) + '01'
+export const addMonths = (d: string, n: number) => { const x = new Date(monthOf(d) + 'T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10) }
+export const monthEnd = (d: string) => addDays(addMonths(d, 1), -1)
+export const monthChoices = (today: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => addMonths(today, from + i)).map((value) => ({ value, label: month(value) }))

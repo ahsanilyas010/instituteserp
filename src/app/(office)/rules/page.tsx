@@ -20,7 +20,7 @@ export default async function Rules() {
     roles: c.can('roles.manage') ? await tx`select r.id, r.key, r.name, r.own_classes, (select count(*)::int from institutify.role_assignments ra where ra.role_id = r.id) as people,
       exists (select 1 from institutify.role_assignments ra where ra.role_id = r.id and ra.membership_id = ${c.me.membership_id}) as mine,
       array(select permission_key from institutify.role_permissions where role_id = r.id) as rights from institutify.roles r order by array_position(array['owner','principal','admin','accountant','teacher','reviewer'], r.key), r.name` : [],
-    rights: await tx`select key, label from institutify.permissions where module_key in ('core', 'student_attendance') and key <> 'support.grant' order by sort_order`,
+    rights: await tx`select key, label from institutify.permissions where module_key in ('core', 'student_attendance', 'fees') and key <> 'support.grant' order by sort_order`,
   }))
   return (
     <Page title="Roles and rules" lead="These belong to your school only. Every change needs a reason and is kept in the history.">
@@ -33,7 +33,7 @@ export default async function Rules() {
               : <Field label="New value" name="value" required type={s.kind === 'number' ? 'number' : 'text'} defaultValue={s.now === null ? '' : String(s.now)} hint={s.kind === 'number' && s.max_value ? `From ${s.min_value} to ${s.max_value}` : undefined} />}
             <Field label="From" name="from" type="date" required defaultValue={c.today} /><Reason /><div><Submit small>Save</Submit></div></Form></More>
         </li>))}</ul></Sheet>}
-      {d.roles.length > 0 && <Sheet title="What each role may do" note="The owner’s rights cannot be changed. Rights for fees, messages and other later parts appear here when those parts are ready." flush>
+      {d.roles.length > 0 && <Sheet title="What each role may do" note="The owner’s rights cannot be changed. Rights for messages and other later parts appear here when those parts are ready." flush>
         {d.roles.map((r) => { const fixed = r.key === 'owner' || r.mine, has = new Set(r.rights as string[]); return (
           <More key={r.id} label={`${r.name}: ${d.rights.filter((x) => has.has(x.key)).length} of ${d.rights.length} rights, ${count(r.people, 'person', 'people')}`}>
             {r.own_classes && <p className="mb-3 text-soft">These rights count only for the classes this person teaches.</p>}

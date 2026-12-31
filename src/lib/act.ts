@@ -8,7 +8,11 @@ export type State = { error?: string; ok?: string; link?: string; to?: string; p
 
 /** Trimmed text from a form. Empty becomes null. */
 export const text = (f: FormData, k: string) => { const v = String(f.get(k) ?? '').trim(); return v === '' ? null : v }
-const values = (f: FormData) => Object.fromEntries([...f.entries()].filter((e): e is [string, string] => typeof e[1] === 'string' && !e[0].startsWith('$') && !/password/i.test(e[0])))
+const values = (f: FormData) => { // a name that comes more than once, such as ticked classes, is kept as one line each
+  const out: Record<string, string> = {}
+  for (const [k, v] of f.entries()) if (typeof v === 'string' && !k.startsWith('$') && !/password/i.test(k)) out[k] = k in out ? `${out[k]}\n${v}` : v
+  return out
+}
 
 /** Every change goes through here: signed in, one transaction, errors in plain words, what was typed is kept. */
 export async function act(prev: State, form: FormData, fn: (tx: Sql, c: Ctx, t: (k: string) => string | null) => Promise<Omit<NonNullable<State>, 'n'> | string | void>): Promise<State> {
