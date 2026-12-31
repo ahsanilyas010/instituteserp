@@ -13,10 +13,10 @@ export default async function TeachLayout({ children }: { children: React.ReactN
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-sheet">
       <header className="flex items-center justify-between gap-3 bg-school px-4 py-3 text-on-school">
         <a href="/teach" className="min-w-0"><span className="block truncate font-bold">{c.school.name}</span><span className="block truncate text-sm opacity-85">{c.me.full_name}</span></a>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex shrink-0 items-center gap-4 text-sm whitespace-nowrap">
           {c.can('students.read') && <a href="/today" className="underline underline-offset-4">Office</a>}
           <a href="/account" className="underline underline-offset-4">Password</a>
-          <form action={signOut}><button className="min-h-11 whitespace-nowrap underline underline-offset-4">Sign out</button></form>
+          <form action={signOut} className="shrink-0"><button className="min-h-11 underline underline-offset-4">Sign out</button></form>
         </div>
       </header>
       <Sender user={c.me.user_id} today={c.today} keep={mine.map((m) => `/teach/${m.id}`)} />
