@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/* The school register: white pages, ruled lines, and P A L V in the margin.
+   The only strong colour on a screen is the school's own; the four mark colours are kept for marks. */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --color-ink: #17202b;
+  --color-soft: #55616f;
+  --color-rule: #dde2e8;
+  --color-ground: #f4f6f8;
+  --color-sheet: #ffffff;
+  --color-present: #17714a;
+  --color-absent: #b0271f;
+  --color-late: #8a5300;
+  --color-leave: #454ba8;
+  --color-school: var(--school, #1f4e79);
+  --color-on-school: var(--on-school, #ffffff);
+}
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-ground text-ink font-sans antialiased; }
+  h1 { @apply text-2xl font-bold tracking-tight text-balance; }
+  h2 { @apply text-base font-bold; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--color-school) 55%, white); outline-offset: 2px; border-radius: 4px; }
+  input, select, textarea { @apply text-ink; }
+  a, button { touch-action: manipulation; }
+  button:not(:disabled), summary { cursor: pointer; }
+  table { font-variant-numeric: tabular-nums; }
+}
+@layer components {
+  .input { @apply block w-full min-h-11 rounded-md border border-[#aab4c0] bg-sheet px-3 py-2 text-base; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-school px-4 py-2 font-semibold text-on-school no-underline hover:brightness-110 disabled:opacity-55; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#aab4c0] bg-sheet px-4 py-2 font-semibold text-ink no-underline hover:bg-ground disabled:opacity-55; }
+  .btn-small { @apply min-h-9 px-3 py-1 text-sm; }
+  .btn-danger { @apply border-absent text-absent; }
+  .link { @apply font-semibold underline decoration-[#aab4c0] underline-offset-4 hover:decoration-ink; }
+  .sheet { @apply rounded-lg border border-rule bg-sheet; }
+  .register { @apply w-full border-collapse text-left; }
+  .register th { @apply border-b border-rule px-4 py-2.5 text-sm font-semibold text-soft whitespace-nowrap; }
+  .register td { @apply border-b border-rule px-4 py-2.5 align-middle; }
+  .register tbody tr:last-child td { @apply border-b-0; }
+  .mark { @apply inline-grid size-7 place-items-center rounded text-sm font-bold text-white; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .sheet { border: 0; }
+  .register th, .register td { padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: no-preference) { .fade { transition: background-color .12s, color .12s, border-color .12s; } }
