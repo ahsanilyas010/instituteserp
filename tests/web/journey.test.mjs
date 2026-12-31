@@ -101,8 +101,8 @@ test('students: find, admit, add a guardian, and an error keeps what was typed',
   await admin.open('/students/new'); const kid = { name: 'Rayyan Test', section: '5 A', no: '101', admitted: today, phone: '0300 0000003', father: 'Imran Test' }
   await admin.send(kid); says(admin, /admission number is already used/); assert.match(admin.html, /value="Rayyan Test"/)
   await admin.send({ ...kid, no: '104' }); assert.match(admin.path, /^\/students\/[\w-]{36}$/); says(admin, /Rayyan Test/); says(admin, /\+923000000003/)
-  await admin.send({ gname: 'Hina Test', gphone: '0300 0000001', relation: 'Mother' }); says(admin, /already saved for Naveed Test/)
-  await admin.send({ gname: 'Hina Test', gphone: '0300 0000004', relation: 'Mother' }); says(admin, /Guardian added/)
+  await admin.send({ gname: 'Hina Test', gphone: '0300 0000001', relation: 'Mother' }, { words: 'Add' }); says(admin, /already saved for Naveed Test/)
+  await admin.send({ gname: 'Hina Test', gphone: '0300 0000004', relation: 'Mother' }, { words: 'Add' }); says(admin, /Guardian added/)
   await other.open(admin.path); assert.equal(other.status, 404, 'the other school cannot open this student')
 })
 test('teacher: sees only their class, sends attendance once, corrects a mark with a reason', async () => {

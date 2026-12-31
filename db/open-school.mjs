@@ -27,6 +27,13 @@ export async function sellerId(sql, name) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const text = Object.fromEntries(['name', 'slug', 'owner', 'email', 'phone', 'package', 'branch', 'trial-days', 'state', 'reason', 'seller'].map((k) => [k, { type: 'string' }]))
   const { values: o } = parseArgs({ options: text })
+  if (!o.slug || !(o.state || (o.name && o.owner && (o.email || o.phone))) || !process.env.DATABASE_ADMIN_URL || !process.env.ROOT_DOMAIN) {
+    console.error(`Set DATABASE_ADMIN_URL and ROOT_DOMAIN first. Then, after "npm run school:open --":
+  Open a school:   --name "Cedar Grove School" --slug cedar --owner "Owner's name" --email owner@school.example   (or --phone)
+                   the first time also --seller "Your name"
+  Change a school: --slug cedar --state trial|active|past_due|read_only|closed --reason "why"`)
+    process.exit(1)
+  }
   const sql = postgres(process.env.DATABASE_ADMIN_URL, { max: 1, prepare: false })
   try {
     const seller = await sellerId(sql, o.seller)

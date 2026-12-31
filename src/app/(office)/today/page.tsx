@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ctx } from '@/lib/auth'
 import { Page, Sheet, Empty } from '@/components/ui'
 import { count, day, stamp, time, weekday } from '@/lib/format'
-import { say, type Change } from '@/lib/history'
+import { changes as changesQuery, say, type Change } from '@/lib/history'
 
 export const metadata: Metadata = { title: 'Today' }
 type Line = { section_id: string; name: string; campus: string; class_teacher: string | null; students: number; school_day: boolean; session_id: string | null; submitted_at: Date | null; present: number; absent: number; late: number; on_leave: number }
@@ -24,8 +24,7 @@ export default async function Today() {
       exists (select 1 from institutify.attendance_sessions) as attendance,
       coalesce(institutify_core.setting(id, null, 'school.reviewer', ${c.today}) = '"none"', false) or exists (select 1 from institutify.role_assignments ra join institutify.roles r on r.id = ra.role_id and r.key = 'reviewer') as reviewer
       from institutify.schools where id = ${c.school.id}`)[0] : null,
-    changes: c.can('audit.read') ? await tx<Change[]>`select a.*, m.full_name as who from institutify.audit_log a left join institutify.memberships m on m.user_id = a.actor_user
-      where a.table_name in ('role_permissions','school_settings','role_assignments','support_grants','approval_rules') and a.at > now() - interval '7 days' order by a.id desc limit 6` : [],
+    changes: c.can('audit.read') ? await tx<Change[]>`${changesQuery(tx)} where a.table_name in ('role_permissions','school_settings','role_assignments','support_grants','approval_rules') and a.at > now() - interval '7 days' order by a.id desc limit 6` : [],
   }))
   const todo = steps ? ([
     [steps.details, 'Add the school’s phone and address', '/school'],

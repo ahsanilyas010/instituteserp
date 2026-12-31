@@ -25,6 +25,7 @@ export default async function Students({ searchParams }: PageProps<'/students'>)
     }
   })
   const link = (p: number) => `/students?${new URLSearchParams({ ...(q && { q }), ...(section && { section }), ...(left && { left: '1' }), page: String(p) })}`
+  const campuses = new Set(sections.map((s) => s.campus)).size
   const manage = c.can('students.manage')
   return (
     <Page title="Students" actions={manage && <><Link className="btn-quiet" href="/students/import">Import from Excel</Link><Link className="btn" href="/students/new">Admit a student</Link></>}>
@@ -40,7 +41,7 @@ export default async function Students({ searchParams }: PageProps<'/students'>)
           <Empty action={!any && manage ? <Link className="btn" href="/students/import">Import from Excel</Link> : undefined}>{any ? 'No student matches. Try part of the name, or another class.' : 'There are no students yet. Bring in your whole list from Excel, or admit them one at a time.'}</Empty>
         ) : (
           <table className="register"><thead><tr><th>Name</th><th>Admission no.</th><th>Class</th><th>Father</th>{left && <th>Left on</th>}</tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.id}><td><Link className="link" href={`/students/${r.id}`}>{r.full_name}</Link></td><td>{r.admission_no}</td><td>{r.class} <Tag>{r.campus}</Tag></td><td>{r.father_name ?? ''}</td>{left && <td>{day(r.ends_on)}</td>}</tr>)}</tbody></table>
+            <tbody>{rows.map((r) => <tr key={r.id}><td><Link className="link" href={`/students/${r.id}`}>{r.full_name}</Link></td><td>{r.admission_no}</td><td>{r.class} {campuses > 1 && <Tag>{r.campus}</Tag>}</td><td>{r.father_name ?? ''}</td>{left && <td>{day(r.ends_on)}</td>}</tr>)}</tbody></table>
         )}
       </Sheet>
       {total > SIZE && <nav aria-label="Pages" className="flex items-center gap-4">{page > 1 && <Link className="link" href={link(page - 1)}>Previous</Link>}<span className="text-soft">Page {page} of {Math.ceil(total / SIZE)}</span>{page * SIZE < total && <Link className="link" href={link(page + 1)}>Next</Link>}</nav>}

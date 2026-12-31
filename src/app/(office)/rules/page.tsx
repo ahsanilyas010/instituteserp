@@ -8,7 +8,7 @@ import { changeRight, changeSetting } from './actions'
 
 export const metadata: Metadata = { title: 'Roles and rules' }
 type Def = { key: string; kind: string; label: string; help: string | null; choices: string[] | null; min_value: string | null; max_value: string | null; default_value: unknown; now: unknown; own: boolean; next: { value: unknown; from: string } | null }
-const word = (v: unknown) => (v === null || v === undefined ? null : v === true ? 'On' : v === false ? 'Off' : String(v).replaceAll('_', ' and ').replace(/^./, (x) => x.toUpperCase()))
+const word = (v: unknown) => (v === null || v === undefined ? null : v === true ? 'On' : v === false ? 'Off' : String(v).split('_').map((w) => w.replace(/^./, (x) => x.toUpperCase())).join(' and '))
 export default async function Rules() {
   const c = await ctx()
   if (!c.can('roles.manage') && !c.can('settings.manage')) redirect('/')
