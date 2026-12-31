@@ -19,7 +19,7 @@ export default async function SignIn({ searchParams }: PageProps<'/sign-in'>) {
         <Field label="Password" name="password" type="password" required autoComplete="current-password" />
         <Submit>Sign in</Submit>
       </Form>
-      <p className="mt-6 text-soft">New here, or forgot your password? The school office can send you a sign-in link.{school.phone && <> Call <a className="link" href={`tel:${school.phone}`}>{school.phone}</a>.</>}</p>
+      <p className="mt-6 text-soft">New here, or forgot your password? The school office can send you a sign-in link.{school.phone && <> Call <a className="link whitespace-nowrap" href={`tel:${school.phone}`}>{school.phone}</a>.</>}</p>
       {(await searchParams).bye && <ForgetPhone />}
     </Front>
   )

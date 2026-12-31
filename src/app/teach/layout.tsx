@@ -16,7 +16,7 @@ export default async function TeachLayout({ children }: { children: React.ReactN
         <div className="flex items-center gap-4 text-sm">
           {c.can('students.read') && <a href="/today" className="underline underline-offset-4">Office</a>}
           <a href="/account" className="underline underline-offset-4">Password</a>
-          <form action={signOut}><button className="min-h-11 underline underline-offset-4">Sign out</button></form>
+          <form action={signOut}><button className="min-h-11 whitespace-nowrap underline underline-offset-4">Sign out</button></form>
         </div>
       </header>
       <Sender user={c.me.user_id} today={c.today} keep={mine.map((m) => `/teach/${m.id}`)} />

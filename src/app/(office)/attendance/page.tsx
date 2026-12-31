@@ -21,7 +21,7 @@ export default async function Attendance({ searchParams }: PageProps<'/attendanc
           <Sheet key={p} title={p} flush>
             <table className="register"><thead><tr><th>Class</th><th>Class teacher</th><th className="text-right">Students</th><th className="text-right">Present</th><th className="text-right">Absent</th><th className="text-right">Late</th><th className="text-right">Leave</th><th>Sent</th></tr></thead>
               <tbody>{rows.map((l) => (
-                <tr key={l.section_id}><td><Link className="link" href={`/attendance/${l.section_id}?d=${date}`}>{l.class} {l.section}</Link></td><td>{l.class_teacher ?? <Tag tone="warn">None</Tag>}</td><td className="text-right">{l.students}</td>
+                <tr key={l.section_id}><td className="whitespace-nowrap"><Link className="link" href={`/attendance/${l.section_id}?d=${date}`}>{l.class} {l.section}</Link></td><td>{l.class_teacher ?? <Tag tone="warn">None</Tag>}</td><td className="text-right">{l.students}</td>
                   {l.session_id ? <>{[l.present, l.absent, l.late, l.on_leave].map((n, i) => <td key={i} className={`text-right ${i === 1 && n ? 'font-bold text-absent' : ''}`}>{n}</td>)}<td className="text-sm text-soft">{l.submitted_by}, {time(l.submitted_at!, c.school.timezone)}</td></>
                     : <><td colSpan={4} /><td>{l.school_day ? <Tag tone="warn">Not sent</Tag> : <span className="text-sm text-soft">Day off</span>}</td></>}
                 </tr>))}</tbody></table>
