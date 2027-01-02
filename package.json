@@ -1,0 +1,41 @@
+{
+  "name": "institutify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:migrate": "node db/migrate.mjs",
+    "db:demo": "node db/demo.mjs",
+    "school:open": "node db/open-school.mjs",
+    "test:db": "node --test --test-concurrency=1 tests/db/*.test.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:web": "node --test tests/web/*.test.mjs",
+    "test:phone": "playwright test",
+    "test": "npm run test:unit && npm run test:db && npm run test:web"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+    "next": "^16.5.3",
+    "postgres": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.35",
+    "write-excel-file": "^4.1.24"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}
