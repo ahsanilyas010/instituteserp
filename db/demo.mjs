@@ -18,6 +18,31 @@ const girls = ['Areeba', 'Hoorain', 'Maryam', 'Zunaira', 'Eshal', 'Anaya', 'Mina
 const surname = ['Qureshi', 'Malik', 'Siddiqui', 'Chaudhry', 'Abbasi', 'Mirza', 'Bhatti', 'Awan']
 let seq = 0
 
+// Made-up fees: prices, this month's challans, payments, and a few things that wait for a second person.
+async function money({ id, boss, admin, branch, roles, T, places }) {
+  const M = T.slice(0, 8) + '01', due = new Date(new Date(T).getTime() + 10 * 864e5).toISOString().slice(0, 10)
+  const call = (who, name, args) => as(who, async (tx) => (await tx.unsafe(`select institutify.${name}(${args.map((_, i) => `$${i + 1}`)}) as x`, args))[0].x)
+  const tuition = await call(boss, 'add_fee_head', [id, 'Tuition', true]), lab = await call(boss, 'add_fee_head', [id, 'Computer lab', true]); await call(boss, 'add_fee_head', [id, 'Admission', false]); await call(boss, 'add_fee_head', [id, 'Exam', false])
+  const classes = await sql`select id from institutify.classes where school_id = ${id} order by sort_order, name`
+  for (const [i, k] of classes.entries()) { await call(boss, 'set_price', [branch, null, k.id, null, tuition, 3500 + 500 * i, M]); await call(boss, 'set_price', [branch, null, k.id, null, lab, 400, M]) }
+  if (places.length > 1) await call(boss, 'set_price', [branch, places[1][0], classes[0].id, null, tuition, 3200, M])
+  const bank = await call(boss, 'add_money_account', [branch, 'bank', 'Example Bank']); const [paper, power] = [await call(boss, 'add_money_account', [branch, 'expense', 'Paper and printing']), await call(boss, 'add_money_account', [branch, 'expense', 'Electricity'])]
+  await call(boss, 'set_approval_steps', [branch, ['expense'], [{ above: 0, role: null }, { above: 1000, role: roles.principal }, { above: 20000, role: roles.owner }], 'first setup'])
+  await call(boss, 'set_approval_steps', [branch, ['discount', 'scholarship', 'increment'], [{ above: 0, role: roles.principal }, { above: 1000, role: roles.owner }], 'first setup'])
+  const kids = await sql`select s.id, e.section_id from institutify.students s join institutify.enrollments e on e.student_id = s.id where s.school_id = ${id} order by s.admission_no`
+  const [{ d: me }] = await sql`select id as d from institutify.memberships where user_id = ${admin}`
+  for (const k of [3, 9]) await call(boss, 'decide_adjustment', [await call(admin, 'request_adjustment', [kids[k].id, tuition, 'discount', 'percent', 25, M, null, 'brother is here too']), true, null])
+  await call(boss, 'import_opening_dues', [branch, (await sql`select admission_no from institutify.students where school_id = ${id} order by admission_no limit 4`).map((s, i) => ({ n: i + 1, no: s.admission_no, amount: String(1500 * (i + 1)) })), 15000])
+  await call(admin, 'run_monthly_challans', [branch, M, due])
+  const owed = Object.fromEntries((await sql`select student_id, due from institutify.student_balances where school_id = ${id}`).map((r) => [r.student_id, Number(r.due)]))
+  for (const [i, k] of kids.entries()) if (i % 5 < 3) await call(admin, 'record_cash_payment', [branch, k.id, i % 5 === 2 ? 2000 : owed[k.id], randomUUID()])
+  const cash = (await sql`select id from institutify.ledger_accounts where branch_id = ${branch} and kind = 'cash' and holder_id = ${me}`)[0].id
+  await call(admin, 'record_expense', [paper, cash, 650, 'two boxes of printer paper', me, randomUUID()]); await call(admin, 'record_expense', [power, cash, 14800, 'electricity bill of last month', me, randomUUID()])
+  await call(admin, 'create_handover', [branch, null, bank, 50000, 'deposit slip 118'])
+  await call(admin, 'record_bank_payment', [bank, kids[4].id, owed[kids[4].id], 'TRX 48 2210', T, randomUUID()])
+  await call(admin, 'request_adjustment', [kids[8].id, tuition, 'scholarship', 'percent', 50, M, null, 'first in class last year'])
+  await call(admin, 'request_credit', [kids[3].id, 'credit_note', 500, 'charged twice for the lab'])
+}
 async function school({ name, slug, owner, colour, address, year, daysOff, campuses, classes, teachersSeePhones }) {
   const { id } = await openSchool(sql, seller, { name, slug, owner, email: `owner@${slug}.example` })
   const [{ user_id: boss }] = await sql`select user_id from institutify.memberships where school_id = ${id}`
@@ -59,6 +84,7 @@ async function school({ name, slug, owner, colour, address, year, daysOff, campu
       }
     }
   }
+  await money({ id, boss, admin, branch: branch.id, roles, T, places })
   await sql`update institutify_core.logins set password_hash = ${hash()} where school_id = ${id}`
   await sql`update institutify_core.sign_in_links set used_at = now() where school_id = ${id}`
 }

@@ -13,7 +13,10 @@ Start with [docs/user-flow.md](docs/user-flow.md): who arrives how, what each pe
 - Attendance on a teacher's phone, kept on the phone without a signal and sent once when it is back. The office sees who has not sent it, and corrects marks with a reason.
 - Class lists, downloads, a full export for the owner, and a history that nobody can edit.
 
-The database also holds fees, challans, cash and expenses, with tests. They have no screens yet, so they are hidden. Not started: the seller's own screens, a screen for support access, parent sign-in, messages, documents and logos, two-step sign-in.
+- Fees: prices by class, campus or section, discounts, monthly and single challans, old dues, cash and bank payments, receipts, late fines, waivers.
+- Cash: each person's own cash, handovers, expenses with approval steps, daily and monthly closing. Nobody approves their own request, and nothing is deleted.
+
+Not started: the seller's own screens, a screen for support access, parent sign-in, messages, documents and logos, two-step sign-in.
 
 ## Run it on your computer
 
@@ -35,7 +38,7 @@ npm run dev                                      # http://cedar.localhost:3000
 |---|---|
 | `npm run test:unit` | The phone's waiting list, reading Excel lists, passwords, school from the address |
 | `npm run test:db` | Rights, money rules, and that school B sees and changes nothing of school A. It finds every table and function by itself, so a new one fails until it is covered |
-| `npm run build && npm run test:web` | One school from the seller's command to the first attendance, through the real pages |
+| `npm run build && npm run test:web` | One school from the seller's command to the first attendance, and a month of fees and cash, through the real pages |
 | `npm run build && npm run test:phone` | A real browser with no signal, and a picture of each screen. First: `npx playwright install chromium` |
 
 The database tests use `TEST_ADMIN_URL`, a role that may create databases and roles. They make and drop databases named `inst_test_…`. Never point it at a live server. GitHub runs all of them on Postgres 17 for each pull request.

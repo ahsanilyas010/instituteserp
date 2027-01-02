@@ -73,9 +73,9 @@ test('a picture of each main screen, with no sideways scrolling on a small phone
   for (const [size, width] of [['computer', 1280], ['phone', 360]]) {
     const c = await browser.newContext({ viewport: { width, height: 800 } }), page = await c.newPage()
     await signIn(page, 'owner@cedar.example')
-    for (const path of ['today', 'students', 'attendance', 'lists', 'classes', 'staff', 'rules', 'school', 'history']) {
+    for (const path of ['today', 'students', 'attendance', 'lists', 'classes', 'staff', 'rules', 'school', 'history', 'fees', 'fees/challans', 'fees/payments', 'fees/setup', 'cash', 'expenses', 'approvals', 'month']) {
       await page.goto(`${home}/${path}`)
-      await page.screenshot({ path: `test-results/screens/${size}-${path}.png`, fullPage: true })
+      await page.screenshot({ path: `test-results/screens/${size}-${path.replace('/', '-')}.png`, fullPage: true })
       expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} on a ${size}`).toBeLessThanOrEqual(0)
     }
     await c.close()

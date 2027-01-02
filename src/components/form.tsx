@@ -67,4 +67,12 @@ export function Choice({ options, empty, ...p }: Common & { options: { value: st
     </Label>
   )
 }
+export function Area({ rows = 6, placeholder, ...p }: Common & { rows?: number; placeholder?: string }) {
+  const kept = useContext(Typed), id = useId()
+  return <Label {...p} id={id}><textarea id={id} name={p.name} rows={rows} required={p.required} placeholder={placeholder} aria-describedby={p.hint ? `${id}-hint` : undefined} defaultValue={kept?.values?.[p.name] ?? p.defaultValue ?? ''} className="input font-mono text-sm" /></Label>
+}
+export function Ticks({ label, name, options, className }: { label: string; name: string; options: { value: string; label: string }[]; className?: string }) {
+  const kept = useContext(Typed), on = new Set((kept?.values?.[name] ?? '').split('\n'))
+  return <fieldset className={className}><legend className="mb-1 font-semibold">{label}</legend><div className="flex flex-wrap gap-x-5">{options.map((o) => <label key={o.value} className="flex min-h-10 items-center gap-2"><input type="checkbox" name={name} value={o.value} defaultChecked={on.has(o.value)} className="size-5 accent-school" />{o.label}</label>)}</div></fieldset>
+}
 export const Reason = ({ hint = 'It is kept in the history.' }: { hint?: string }) => <Field label="Reason" name="reason" required hint={hint} />

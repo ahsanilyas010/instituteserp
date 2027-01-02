@@ -57,6 +57,8 @@ Labels: **[now]** is in this version. **[later: phase n]** is planned and not bu
 2. **During the day:** looks up a student and calls a guardian from the student's page.
 3. **When a mark was wrong:** corrects it with a reason. The old mark stays visible.
 
+4. **Approvals:** decides on expenses, discounts and waivers up to the amount the owner set. Never on their own.
+
 A principal limited to one branch or campus sees only that branch or campus. A principal may not take fees unless the owner switches it on.
 
 ## 4. Admin and accountant
@@ -76,7 +78,25 @@ A principal limited to one branch or campus sees only that branch or campus. A p
 3. Prints or downloads a class list or contact list.
 4. Gives a new sign-in link to anyone who forgot a password.
 
-**Accountant:** sees students and contacts now. Challans, payments, cash and expenses are [later: phase 2]. Their database rules are already in place and tested.
+## 4b. The money day (admin and accountant) [now]
+
+**Once a month:** presses **Make challans**. Every student with a price gets one, nobody gets two, and the list says who was left out and why. Prints them by class.
+
+**Each payment**
+
+1. Finds the student. The page shows what is owed, what is late, and what brothers and sisters owe.
+2. **Cash:** types the amount and gives the receipt. The money is now in that person's own cash. The receipt prints, or opens in WhatsApp with the words ready.
+3. **Bank or wallet:** enters the bank's reference. It counts only after a different person finds it in the bank.
+
+**During the day:** writes down each expense from their own cash. Asks for a discount, a waiver, or to take back a wrong receipt. Someone else decides.
+
+**At the end:** hands cash over or banks it, counts what is left, and closes the day. A difference needs a reason. A handover stays in the giver's name until the receiver confirms.
+
+**After the month:** closes it when every day, handover, transfer and expense is settled. The reviewer signs it.
+
+**The owner first** sets the fee of each class, where money is kept, who approves which amount, and the old dues. All of it is under Fees, Set up.
+
+Not yet: sending challans by itself, a monthly run without pressing the button, and matching a bank file [later].
 
 An admin can never give someone more rights than the admin has, and can never make a sign-in link for such a person. Otherwise one admin could sign in as the owner.
 
@@ -111,7 +131,7 @@ In this version the office records guardians and their numbers, so parents can b
 
 ## 7. Independent reviewer
 
-**Arrives:** by a one-time link from the owner. Reads **History**, and money records from phase 2. Changes nothing.
+**Arrives:** by a one-time link from the owner. Reads **History** and the money pages, without students' names, and signs the closed month as checked. Changes nothing else.
 
 ---
 

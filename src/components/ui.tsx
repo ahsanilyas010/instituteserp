@@ -11,7 +11,7 @@ export const Page = ({ title, lead, actions, children }: { title: string; lead?:
       </div>
       {actions && <div className="no-print flex flex-wrap gap-2">{actions}</div>}
     </header>
-    <div className="grid gap-6">{children}</div>
+    <div className="grid grid-cols-1 gap-6">{children}</div>
   </>
 )
 export const Sheet = ({ title, note, aside, children, flush }: { title?: string; note?: ReactNode; aside?: ReactNode; children: ReactNode; flush?: boolean }) => (
